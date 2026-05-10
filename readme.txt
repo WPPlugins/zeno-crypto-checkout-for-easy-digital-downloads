@@ -4,7 +4,7 @@ Tags: crypto, web3, bitcoin, ethereum
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,13 @@ See exactly what your customers will experience at checkout:
 Questions? Check the [FAQs](https://zenobank.io/#faqs)  
 Or reach out through [Telegram](https://t.me/zenobank)
 
+
+== External services ==
+
+This plugin sends order data (amount, currency) to api.zenobank.io to process crypto payments.
+
+[Terms of Service](https://zenobank.io/terms) | [Privacy Policy](https://zenobank.io/privacy)
+
 == Installation ==
 
 1. Install via the **WordPress Plugin Installer** or upload manually.  
@@ -34,13 +41,12 @@ Or reach out through [Telegram](https://t.me/zenobank)
 7. In your EDD store, open the **Downloads -> Settings -> Payments -> Zeno** settings and paste the API key.  
 8. Save changes, enable the gateway, and start accepting crypto payments.
 
-== External services ==
-
-This plugin sends order data (amount, currency) to api.zenobank.io to process crypto payments.
-
-[Terms of Service](https://zenobank.io/terms) | [Privacy Policy](https://zenobank.io/privacy)
 
 == Changelog ==
+
+= 1.0.1 =
+
+* Drop the Requires Plugins header so the gateway works with both the free Easy Digital Downloads and Easy Digital Downloads (Pro). A runtime check still ensures EDD is active.
 
 = 1.0.0 =
 
