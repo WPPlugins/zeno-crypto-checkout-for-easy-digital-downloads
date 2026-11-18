@@ -213,10 +213,30 @@ function znccedd_api_key()
 	return is_string($key) ? trim($key) : '';
 }
 
+/**
+ * e.g. zeno-edd/1.0.0 (WordPress/7.1; EasyDigitalDownloads/1.0.0; PHP/8.3.0; +https://shop.example)
+ */
+function znccedd_user_agent()
+{
+	return sprintf(
+		'zeno-edd/%s (WordPress/%s; EasyDigitalDownloads/%s; PHP/%s; +%s)',
+		ZNCCEDD_VERSION,
+		get_bloginfo('version'),
+		defined('EDD_VERSION') ? EDD_VERSION : 'unknown',
+		PHP_VERSION,
+		home_url()
+	);
+}
+
 function znccedd_secret()
 {
 	$secret = edd_get_option('znccedd_secret_live', '');
-	return is_string($secret) ? $secret : '';
+	// Network activation only runs the activation hook on the main site
+	if (empty($secret) || ! is_string($secret)) {
+		$secret = wp_generate_password(32, false, false);
+		edd_update_option('znccedd_secret_live', $secret);
+	}
+	return $secret;
 }
 
 function znccedd_verification_token($order_id)
@@ -311,8 +331,6 @@ function znccedd_process_purchase($purchase_data)
 	$webhook_url = rest_url('znccedd/v1/webhook');
 
 	$payload = array(
-		'version'            => ZNCCEDD_VERSION,
-		'platform'           => 'easy-digital-downloads',
 		'priceAmount'        => $amount,
 		'priceCurrency'      => $currency,
 		'orderId'            => (string) $payment_id,
@@ -328,14 +346,8 @@ function znccedd_process_purchase($purchase_data)
 				'x-api-key'    => $api_key,
 				'Content-Type' => 'application/json',
 				'Accept'       => 'application/json',
-
-				// Zeno client identification headers
-				'X-Client-Type'              => 'plugin',
-				'X-Client-Name'              => 'zeno-edd',
-				'X-Client-Version'           => ZNCCEDD_VERSION,
-				'X-Client-Platform'          => 'WordPress',
-				'X-Client-Platform-Version'  => get_bloginfo('version'),
 			),
+			'user-agent' => znccedd_user_agent(),
 			'body'    => wp_json_encode($payload),
 			'timeout' => 25,
 		)

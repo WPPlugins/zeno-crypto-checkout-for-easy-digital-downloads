@@ -2,9 +2,9 @@
 Contributors: zenobank, kprajapati22
 Tags: crypto, web3, bitcoin, ethereum
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ This plugin sends order data (amount, currency) to api.zenobank.io to process cr
 
 
 == Changelog ==
+
+= 1.0.3 =
+
+* Fixed payments not being confirmed on multisite subsites after network activation
+* Tested up to WordPress 7.1
+* The plugin now identifies itself with a standard User-Agent header
 
 = 1.0.2 =
 

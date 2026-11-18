@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Zeno Crypto Checkout for Easy Digital Downloads
  * Description: Accept Crypto Payments in USDT and USDC across Ethereum, BNB Chain, Arbitrum, Base, Polygon, Solana
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Zeno Bank
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('ZNCCEDD_VERSION', '1.0.2');
+define('ZNCCEDD_VERSION', '1.0.3');
 define('ZNCCEDD_API_ENDPOINT', 'https://api.zenobank.io');
 define('ZNCCEDD_GATEWAY_ID', 'znccedd');
 define('ZNCCEDD_PLUGIN_DIR', plugin_dir_path(__FILE__));
