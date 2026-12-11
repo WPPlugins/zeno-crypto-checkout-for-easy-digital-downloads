@@ -2,8 +2,8 @@
 
 /**
  * Plugin Name: Zeno Crypto Checkout for Easy Digital Downloads
- * Description: Accept Crypto Payments in USDT and USDC across Ethereum, BNB Chain, Arbitrum, Base, Polygon, Solana
- * Version: 1.0.3
+ * Description: Accept USDT, USDC, Bitcoin, Binance Pay and Bybit Pay on Easy Digital Downloads. 0.1% fee on crypto, 0% on Binance Pay and Bybit Pay.
+ * Version: 1.0.4
  * Author: Zeno Bank
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,11 +13,14 @@
 
 defined('ABSPATH') || exit;
 
-define('ZNCCEDD_VERSION', '1.0.3');
+define('ZNCCEDD_VERSION', '1.0.4');
 define('ZNCCEDD_API_ENDPOINT', 'https://api.zenobank.io');
+define('ZNCCEDD_DASHBOARD_URL', 'https://dashboard.zenobank.io/');
 define('ZNCCEDD_GATEWAY_ID', 'znccedd');
 define('ZNCCEDD_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZNCCEDD_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('ZNCCEDD_CHECKOUT_IDS_META_KEY', '_znccedd_checkout_ids');
+define('ZNCCEDD_CHECKOUT_URL_META_KEY', '_znccedd_payment_url');
 
 add_action(
 	'plugins_loaded',

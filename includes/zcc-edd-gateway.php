@@ -32,6 +32,15 @@ add_filter('edd_gateway_settings_url_znccedd', function () {
 	return admin_url('edit.php?post_type=download&page=edd-settings&tab=gateways&section=znccedd');
 });
 
+// The transaction ID of a paid order is its Zeno checkout, shown in the order details as a link to it in the dashboard.
+add_filter(
+	'edd_payment_details_transaction_id-' . ZNCCEDD_GATEWAY_ID,
+	function ($transaction_id) {
+		$checkout_url = ZNCCEDD_DASHBOARD_URL . '?checkoutId=' . rawurlencode($transaction_id);
+		return '<a href="' . esc_url($checkout_url) . '" target="_blank" rel="noopener noreferrer">' . esc_html($transaction_id) . '</a>';
+	}
+);
+
 /**
  * Remove CC form for this gateway (EDD standard pattern).
  */
@@ -91,7 +100,7 @@ function znccedd_register_zeno_gateway_settings($gateway_settings)
 				sprintf(
 					/* translators: %s: dashboard URL */
 					__('Get your API key here: %s', 'zeno-crypto-checkout-for-easy-digital-downloads'),
-					'<a href="' . esc_url('https://dashboard.zenobank.io/') . '" target="_blank" rel="noopener noreferrer">dashboard.zenobank.io</a>'
+					'<a href="' . esc_url(ZNCCEDD_DASHBOARD_URL) . '" target="_blank" rel="noopener noreferrer">dashboard.zenobank.io</a>'
 				)
 			),
 			'type' => 'password',
@@ -248,6 +257,65 @@ function znccedd_verification_token($order_id)
 	return hash_hmac('sha256', (string) $order_id,  $secret);
 }
 
+// EDD reuses a pending order when the customer checks out again, so one order can have several checkouts.
+function znccedd_add_payment_checkout_id($payment_id, $checkout_id)
+{
+	$checkout_ids = znccedd_get_payment_checkout_ids($payment_id);
+	$checkout_ids[] = $checkout_id;
+	edd_update_payment_meta($payment_id, ZNCCEDD_CHECKOUT_IDS_META_KEY, array_values(array_filter($checkout_ids)));
+}
+
+function znccedd_get_payment_checkout_ids($payment_id)
+{
+	$checkout_ids = array_filter((array) edd_get_payment_meta($payment_id, ZNCCEDD_CHECKOUT_IDS_META_KEY, true));
+
+	return $checkout_ids ? array_values($checkout_ids) : znccedd_get_checkout_ids_stored_before_1_0_4($payment_id);
+}
+
+// Before 1.0.4 an order only stored the URL of its last checkout, which ends in the checkout ID.
+function znccedd_get_checkout_ids_stored_before_1_0_4($payment_id)
+{
+	$checkout_url = (string) edd_get_payment_meta($payment_id, ZNCCEDD_CHECKOUT_URL_META_KEY, true);
+	$checkout_id  = sanitize_text_field(basename((string) wp_parse_url($checkout_url, PHP_URL_PATH)));
+
+	return array_filter(array($checkout_id));
+}
+
+/**
+ * @return array|null|WP_Error The checkout, null if Zeno doesn't know it, or WP_Error if the API could not answer.
+ */
+function znccedd_get_checkout($checkout_id)
+{
+	if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $checkout_id)) {
+		return null;
+	}
+
+	$response = wp_remote_get(
+		trailingslashit(ZNCCEDD_API_ENDPOINT) . 'v1/public/checkouts/' . $checkout_id,
+		array(
+			'headers'    => array('Accept' => 'application/json'),
+			'user-agent' => znccedd_user_agent(),
+			'timeout'    => 15,
+		)
+	);
+
+	if (is_wp_error($response)) {
+		return $response;
+	}
+
+	$http_code = wp_remote_retrieve_response_code($response);
+	if (404 === $http_code) {
+		return null;
+	}
+	if (200 !== $http_code) {
+		return new WP_Error('znccedd_checkout_unavailable', 'Zeno API answered HTTP ' . $http_code);
+	}
+
+	$checkout = json_decode(wp_remote_retrieve_body($response), true);
+
+	return is_array($checkout) ? $checkout : new WP_Error('znccedd_checkout_invalid', 'Zeno API returned an invalid checkout');
+}
+
 function znccedd_validate_gateway()
 {
 	$api_key = znccedd_api_key();
@@ -340,7 +408,7 @@ function znccedd_process_purchase($purchase_data)
 	);
 
 	$response = wp_remote_post(
-		trailingslashit(ZNCCEDD_API_ENDPOINT) . 'api/v1/checkouts',
+		trailingslashit(ZNCCEDD_API_ENDPOINT) . 'v1/checkouts',
 		array(
 			'headers' => array(
 				'x-api-key'    => $api_key,
@@ -382,7 +450,9 @@ function znccedd_process_purchase($purchase_data)
 		return;
 	}
 
-	edd_update_payment_meta($payment_id, '_znccedd_payment_url', esc_url_raw($checkout_url));
+	$checkout_id = isset($body['id']) ? sanitize_text_field((string) $body['id']) : '';
+	znccedd_add_payment_checkout_id($payment_id, $checkout_id);
+	edd_update_payment_meta($payment_id, ZNCCEDD_CHECKOUT_URL_META_KEY, esc_url_raw($checkout_url));
 
 	// IMPORTANT: allow pay.zenobank.io redirect and redirect using EDD helper.
 	add_filter('allowed_redirect_hosts', 'znccedd_allow_redirect_to_zeno', 10, 1);

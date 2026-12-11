@@ -1,0 +1,21 @@
+== Changelog ==
+= 1.0.4 =
+* New: extra checks before an order is marked as paid. The payment is confirmed with Zeno Bank and matched against the full order total
+* Orders that are already paid or refunded keep their status when a payment update arrives
+* Duplicate payment notifications no longer complete the same order twice
+* Orders now link the Zeno checkout ID to the checkout in the Zeno Bank dashboard
+* Tested up to WordPress 7.2
+
+= 1.0.3 =
+* Fixed payments not being confirmed on multisite subsites after network activation
+* Requests to the Zeno API now send a User-Agent with the plugin, WordPress, Easy Digital Downloads and PHP versions
+* Tested up to WordPress 7.1
+
+= 1.0.2 =
+* Declared compatibility with WordPress 7.0
+
+= 1.0.1 =
+* Removed the Requires Plugins header so the gateway works with both the free Easy Digital Downloads and Easy Digital Downloads (Pro). A notice is shown when Easy Digital Downloads is not active
+
+= 1.0.0 =
+* Initial release
